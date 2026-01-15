@@ -2,25 +2,32 @@ package com.rodavia.pss.controller;
 
 import com.rodavia.pss.kafka.JsonKafkaProducer;
 import com.rodavia.pss.payload.Order;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/kafka")
+@Slf4j
 public class JsonMessageController {
 
-    private JsonKafkaProducer kafkaProducer;
+    private final JsonKafkaProducer kafkaProducer;
 
     public JsonMessageController(JsonKafkaProducer kafkaProducer) {
         this.kafkaProducer = kafkaProducer;
     }
 
     @PostMapping("/publish")
-    public ResponseEntity<String> publish(@RequestBody Order order){
+    public ResponseEntity<String> publish(@RequestBody Order order) {
+
+        log.info(
+                "Received request to publish Order [id={}, customer={}] to Kafka",
+                order.getId(),
+                order.getCustomerName()
+        );
+
         kafkaProducer.sendMessage(order);
-        return ResponseEntity.ok("Json message sent to kafka topic");
+
+        return ResponseEntity.ok("Order message successfully sent to Kafka topic");
     }
 }

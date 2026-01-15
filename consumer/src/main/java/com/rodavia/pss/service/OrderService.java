@@ -3,14 +3,15 @@ package com.rodavia.pss.service;
 import com.rodavia.pss.entity.OrderEntity;
 import com.rodavia.pss.payload.Order;
 import com.rodavia.pss.repository.OrderRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
+@Slf4j
 public class OrderService {
-    private static final Logger LOGGER = LoggerFactory.getLogger(OrderService.class);
+
     private final OrderRepository orderRepository;
 
     public OrderService(OrderRepository orderRepository) {
@@ -18,6 +19,13 @@ public class OrderService {
     }
 
     public OrderEntity saveOrder(Order order) {
+
+        log.debug(
+                "Persisting Order [id={}, customer={}] to database",
+                order.getId(),
+                order.getCustomerName()
+        );
+
         OrderEntity entity = new OrderEntity();
         entity.setOrderId(order.getId());
         entity.setCustomerName(order.getCustomerName());
@@ -25,11 +33,18 @@ public class OrderService {
         entity.setQuantity(order.getQuantity());
 
         OrderEntity saved = orderRepository.save(entity);
-        LOGGER.info("Order saved to database with ID: {}", saved.getId());
+
+        log.info(
+                "Order persisted successfully | dbId={}, orderId={}",
+                saved.getId(),
+                order.getId()
+        );
+
         return saved;
     }
 
     public List<OrderEntity> getAllOrders() {
+        log.debug("Fetching all orders from database");
         return orderRepository.findAll();
     }
 }
