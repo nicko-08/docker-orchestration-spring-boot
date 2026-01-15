@@ -3,6 +3,7 @@ server:
 
 spring:
   kafka:
+    # Kafka producer configuration, broker address injected via Docker
     bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer

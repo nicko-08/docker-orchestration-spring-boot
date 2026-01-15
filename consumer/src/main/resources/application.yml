@@ -3,6 +3,7 @@ server:
 
 spring:
   kafka:
+    # Kafka consumer configuration, broker address injected via Docker
     bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
     consumer:
       group-id: myGroup

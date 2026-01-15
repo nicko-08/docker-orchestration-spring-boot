@@ -1,6 +1,7 @@
 version: "3.8"
 
 services:
+  # ZooKeeper service required for Kafka broker coordination
   zookeeper:
     image: confluentinc/cp-zookeeper:7.4.0
     container_name: zookeeper
@@ -12,6 +13,7 @@ services:
     networks:
       - pss-network
 
+  # Kafka broker used for message exchange between producer and consumer
   kafka:
     image: confluentinc/cp-kafka:7.4.0
     container_name: kafka-pss
@@ -33,6 +35,7 @@ services:
     networks:
       - pss-network
 
+  # MySQL database
   mysqldb:
     image: mysql:8.0
     container_name: mysql-pss
@@ -49,6 +52,7 @@ services:
       - mysql-data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
+    # Health check ensures applications wait until the database is ready
     healthcheck:
       test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}" ]
       interval: 5s
@@ -58,6 +62,7 @@ services:
     networks:
       - pss-network
 
+  # Producer Spring Boot service responsible for publishing messages to Kafka
   producer:
     image: pss-producer
     container_name: producer
@@ -82,6 +87,7 @@ services:
     networks:
       - pss-network
 
+  # Consumer Spring Boot service responsible for consuming Kafka messages
   consumer:
     image: pss-consumer
     container_name: consumer
@@ -106,10 +112,12 @@ services:
     networks:
       - pss-network
 
+# Dedicated bridge network for internal service communication
 networks:
   pss-network:
     driver: bridge
 
+# Persistent volumes for Kafka and MySQL data
 volumes:
   kafka-data:
   mysql-data:
