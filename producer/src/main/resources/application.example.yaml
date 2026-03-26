@@ -1,18 +1,17 @@
 server:
-  port: 9080
+  port: ${PRODUCER_PORT:9080}
 
 spring:
   kafka:
-    # Kafka producer configuration, broker address injected via Docker
     bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
   datasource:
-    url: jdbc:mysql://mysqldb:3306/prodms
-    username: root
-    password: system
+    url: ${PRODUCER_DB_URL:jdbc:mysql://mysqldb:3306/prodms}
+    username: ${PRODUCER_DB_USERNAME:root}
+    password: ${PRODUCER_DB_PASSWORD:your_password}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -24,7 +23,7 @@ spring:
       naming:
         implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyLegacyJpaImpl
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
-      ddl-auto: create
+      ddl-auto: ${JPA_DDL_AUTO:create}
 
   servlet:
     multipart:
@@ -36,14 +35,14 @@ spring:
   http:
     multipart:
       enabled: true
-      location: upload
+      location: ${FILE_UPLOAD_LOCATION:upload}
 
 file:
   upload:
-    location: ..\\upload-dir
+    location: ${FILE_UPLOAD_LOCATION:../upload-dir}
 
 logging:
   level:
     com:
       rodavia:
-        pricems: TRACE
+        pricems: ${LOG_LEVEL:TRACE}

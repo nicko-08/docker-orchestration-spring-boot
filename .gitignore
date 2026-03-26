@@ -39,3 +39,8 @@ build/
 
 ### Environment Variables ###
 .env
+
+.idea/
+
+application.yml
+!application.example.yaml

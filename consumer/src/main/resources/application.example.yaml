@@ -1,22 +1,21 @@
 server:
-  port: 8080
+  port: ${CONSUMER_PORT:8080}
 
 spring:
   kafka:
-    # Kafka consumer configuration, broker address injected via Docker
     bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
     consumer:
-      group-id: myGroup
-      auto-offset-reset: earliest
+      group-id: ${KAFKA_CONSUMER_GROUP:myGroup}
+      auto-offset-reset: ${KAFKA_AUTO_OFFSET_RESET:earliest}
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "*"
 
   datasource:
-    url: jdbc:mysql://mysqldb:3306/orderdb
-    username: root
-    password: system
+    url: ${CONSUMER_DB_URL:jdbc:mysql://mysqldb:3306/orderdb}
+    username: ${CONSUMER_DB_USERNAME:root}
+    password: ${CONSUMER_DB_PASSWORD:your_password}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -28,10 +27,10 @@ spring:
       naming:
         implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyLegacyJpaImpl
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
-      ddl-auto: create
+      ddl-auto: ${JPA_DDL_AUTO:create}
 
 logging:
   level:
     com:
       rodavia:
-        pss: TRACE
+        pss: ${LOG_LEVEL:TRACE}
